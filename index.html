@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="sd">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b3a">
+<meta name="description" content="Madina Agriculture Farm - GPS زمين جي ماپ ۽ زرعي ريٽ">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Madina Agriculture Farm</title>
+<style>
+:root{--green:#176b3a;--dark:#104b2a;--pale:#eaf5ed;--bg:#f4f7f4;--ink:#17251b;--muted:#68766c;--line:#dce6de}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Arabic",sans-serif}
+header{background:linear-gradient(135deg,var(--dark),#279653);color:white;padding:22px 17px 20px;border-radius:0 0 24px 24px}
+.brand{font-size:22px;font-weight:800;direction:ltr;text-align:left}.tag{opacity:.9;font-size:13px;margin-top:4px}
+main{max-width:760px;margin:auto;padding:14px 13px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px 7px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button b{font-size:19px}nav button.active{color:var(--green);font-weight:800}
+h2{font-size:19px;margin:8px 0 12px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 8px #173b1b08}
+.tile{min-height:112px;text-align:left;color:var(--ink);border:1px solid var(--line);cursor:pointer}
+.tile .ico{font-size:26px}.tile strong{display:block;margin-top:7px}.tile small{color:var(--muted)}
+button,.btn{cursor:pointer}.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:11px 14px;font-weight:700}
+.secondary{background:var(--pale);color:var(--dark);border:1px solid #cce2d1;border-radius:11px;padding:10px 12px;font-weight:700}
+.danger{background:#fff0ee;color:#a62c20;border:1px solid #f3d0cc;border-radius:10px;padding:9px}
+input,select{width:100%;padding:12px;border:1px solid #cbd8ce;border-radius:10px;background:white;font:inherit;margin:5px 0 11px}
+label{font-size:13px;font-weight:700;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.hidden{display:none!important}.stat{font-size:24px;font-weight:800;color:var(--green)}
+#map{height:290px;background:repeating-linear-gradient(0deg,#edf3ee 0,#edf3ee 29px,#e2ebe4 30px),repeating-linear-gradient(90deg,transparent 0,transparent 29px,#e2ebe4 30px);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#map canvas{width:100%;height:100%;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted)}
+.price{font-weight:800;color:#b3261e}
+.note{background:#fff8df;border:1px solid #f1df9b;padding:11px;border-radius:11px;font-size:12px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="brand">🌱 Madina Agriculture Farm</div><div class="tag">زمين جي ماپ • GPS نقشو • مرچن جا اگهه</div></header>
+<main>
+<section id="home">
+ <h2>ڀليڪار هاري ڀائرو!</h2>
+ <div class="panel" style="margin-bottom:12px"><div class="muted">توهان جو زرعي ڊجيٽل ساٿي</div><div class="stat" id="today"></div><div class="muted">توهان جي ڊيٽا هن موبائل ۾ محفوظ رهندي.</div></div>
+ <div class="grid">
+  <button class="tile" onclick="show('land')"><span class="ico">📍</span><strong>زمين جي ماپ</strong><small>GPS ۽ ايراضي</small></button>
+  <button class="tile" onclick="show('rates')"><span class="ico">🌶️</span><strong>مرچ ريٽ لسٽ</strong><small>روزاني اگهه</small></button>
+  <button class="tile" onclick="show('poster')"><span class="ico">🖼️</span><strong>پوسٽر ٺاهيو</strong><small>تصوير ۽ شيئر</small></button>
+  <button class="tile" onclick="show('files')"><span class="ico">🗺️</span><strong>نقشي جون فائلون</strong><small>KML / KMZ</small></button>
+ </div>
+ <div class="note" style="margin-top:13px">نوٽ: هي شروعاتي ورزن آهي. زمين جي قانوني حدبندي لاءِ سرڪاري رڪارڊ ۽ ماهر سرويئر جي تصديق ضروري آهي.</div>
+</section>
+
+<section id="land" class="hidden">
+ <h2>📍 GPS زمين جي ماپ</h2>
+ <div class="panel">
+  <div class="row"><div><div class="muted">ڪل ايراضي</div><div class="stat" id="acres">0.000</div><div class="muted">ايڪڙ</div></div><div><div class="muted">چورس فوٽ</div><div class="stat" id="sqft">0</div></div></div>
+  <div class="row" style="margin:12px 0"><button class="primary" onclick="addGPS()">＋ GPS پوائنٽ وڌايو</button><button class="secondary" onclick="undoPoint()">پوئين پوائنٽ ختم</button></div>
+  <div class="row"><button class="secondary" onclick="savePlot()">زمين محفوظ ڪريو</button><button class="secondary" onclick="exportKML()">KML ڊائونلوڊ</button></div>
+  <p class="muted" id="gpsstatus">GPS جي اجازت ڏيڻ لاءِ بٽڻ دٻايو. بهتر نتيجي لاءِ کليل آسمان هيٺ بيهو.</p>
+  <div id="map"><canvas id="mapcanvas" width="700" height="400"></canvas></div>
+  <p class="muted">پوائنٽس: <b id="pointcount">0</b> — گھٽ ۾ گھٽ 3 پوائنٽس سان ايراضي ظاهر ٿيندي.</p>
+  <div id="pointlist" class="muted"></div>
+ </div>
+ <h2 style="margin-top:18px">محفوظ ڪيل زمينون</h2><div id="plots" class="panel muted">اڃا ڪا زمين محفوظ ناهي.</div>
+</section>
+
+<section id="rates" class="hidden">
+ <h2>🌶️ روزاني مرچ ريٽ لسٽ</h2>
+ <div class="panel">
+  <label>تاريخ</label><input id="ratedate" type="date">
+  <div id="rateinputs"></div>
+  <button class="primary" onclick="saveRates()">ريٽ محفوظ ڪريو</button>
+  <button class="secondary" onclick="loadRates()">اڄ جا محفوظ ريٽ کوليو</button>
+ </div>
+ <div class="panel" style="margin-top:12px"><h3 style="margin-top:0">اڄ جي ريٽ لسٽ</h3><div id="ratetable" class="muted">اڃا ريٽ داخل نه ٿيا آهن.</div></div>
+</section>
+
+<section id="poster" class="hidden">
+ <h2>🖼️ پوسٽر ٺاهيو</h2>
+ <div class="panel">
+  <label>پوسٽر جو عنوان</label><input id="ptitle" value="اڄ جي مرچن جي ريٽ لسٽ">
+  <label>پنهنجو نالو / فارم</label><input id="pname" value="Madina Agriculture Farm">
+  <label>تصوير شامل ڪريو (اختياري)</label><input id="pimage" type="file" accept="image/*">
+  <button class="primary" onclick="makePoster()">پوسٽر تيار ڪريو</button>
+  <canvas id="posterCanvas" width="1080" height="1350" style="width:100%;margin-top:12px;border-radius:12px;background:#eaf5ed"></canvas>
+  <div class="row" style="margin-top:10px"><button class="secondary" onclick="downloadPoster()">تصوير محفوظ ڪريو</button><button class="primary" onclick="sharePoster()">شيئر ڪريو</button></div>
+ </div>
+</section>
+
+<section id="files" class="hidden">
+ <h2>🗺️ نقشو درآمد ۽ برآمد</h2>
+ <div class="panel">
+  <p class="muted">پنهنجي KML فائل چونڊيو. KMZ فائل کي هن ابتدائي ورزن ۾ پهرين KML ۾ تبديل ڪري پوءِ درآمد ڪريو.</p>
+  <label>KML فائل چونڊيو</label><input type="file" id="kmlfile" accept=".kml,application/vnd.google-earth.kml+xml">
+  <button class="primary" onclick="importKML()">KML درآمد ڪريو</button>
+  <p id="filemsg" class="muted"></p>
+ </div>
+ <div class="note" style="margin-top:12px">آف لائن بنيادي ماپ ۽ محفوظ ڪيل ڊيٽا ڪم ڪندا. سيٽلائيٽ نقشو يا آن لائن ٽائلز ڏسڻ لاءِ انٽرنيٽ يا اڳواٽ محفوظ ٿيل آف لائن نقشو گهربل آهي.</div>
+</section>
+<footer>Madina Agriculture Farm • شروعاتي ورزن 1.0</footer>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="show('home')"><b>⌂</b>گهر</button>
+ <button data-page="land" onclick="show('land')"><b>⌖</b>زمين</button>
+ <button data-page="rates" onclick="show('rates')"><b>🌶️</b>ريٽ</button>
+ <button data-page="poster" onclick="show('poster')"><b>▧</b>پوسٽر</button>
+ <button data-page="files" onclick="show('files')"><b>🗺</b>فائلون</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const crops=["سائي مرچ","هري شهزادي","ڪاري شهزادي","موٽي مرچ نيچر","موٽي مرچ گولڊن","جرمن مرچ","شملا مرچ"];
+let points=[], plots=JSON.parse(localStorage.getItem('maf_plots')||'[]'), rates=JSON.parse(localStorage.getItem('maf_rates')||'{}'), posterBlob=null;
+$('today').textContent=new Intl.DateTimeFormat('sd-PK',{dateStyle:'full'}).format(new Date());
+$('ratedate').value=new Date().toISOString().slice(0,10);
+$('rateinputs').innerHTML=crops.map((c,i)=>`<label>${c} (روپيا)</label><input type="number" min="0" id="r${i}" inputmode="numeric" placeholder="اگهه داخل ڪريو">`).join('');
+function show(p){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='land'){drawMap();renderPlots()}if(p==='rates')renderRates()}
+function addGPS(){if(!navigator.geolocation){$('gpsstatus').textContent='هن موبائل/برائوزر ۾ GPS موجود ناهي.';return}
+ $('gpsstatus').textContent='GPS جڳهه ڳولي رهيو آهي…';navigator.geolocation.getCurrentPosition(pos=>{points.push({lat:pos.coords.latitude,lon:pos.coords.longitude,acc:pos.coords.accuracy});$('gpsstatus').textContent=`پوائنٽ محفوظ ٿيو. درستگي تقريباً ${Math.round(pos.coords.accuracy)} ميٽر.`;updateLand()},err=>{$('gpsstatus').textContent='GPS غلطي: '+err.message+' — Location اجازت ۽ HTTPS چيڪ ڪريو.'},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+function undoPoint(){points.pop();updateLand()}
+function areaM2(){if(points.length<3)return 0;let lat0=points.reduce((a,p)=>a+p.lat,0)/points.length*Math.PI/180;let xy=points.map(p=>[p.lon*Math.PI/180*6378137*Math.cos(lat0),p.lat*Math.PI/180*6378137]);let sum=0;for(let i=0;i<xy.length;i++){let j=(i+1)%xy.length;sum+=xy[i][0]*xy[j][1]-xy[j][0]*xy[i][1]}return Math.abs(sum/2)}
+function updateLand(){let m=areaM2(),ft=m*10.7639104;$('acres').textContent=(m/4046.8564224).toFixed(3);$('sqft').textContent=Math.round(ft).toLocaleString();$('pointcount').textContent=points.length;$('pointlist').innerHTML=points.map((p,i)=>`${i+1}. ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} (±${Math.round(p.acc||0)}m)`).join('<br>');drawMap()}
+function drawMap(){let c=$('mapcanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#dce8de';ctx.lineWidth=1;for(let x=0;x<c.width;x+=35){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke()}for(let y=0;y<c.height;y+=35){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke()}if(!points.length){ctx.fillStyle='#607568';ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('GPS پوائنٽ شامل ڪريو',350,205);return}
+let xs=points.map(p=>p.lon),ys=points.map(p=>p.lat),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys),dx=maxx-minx||.0001,dy=maxy-miny||.0001;let xy=points.map(p=>[45+(p.lon-minx)/dx*610,355-(p.lat-miny)/dy*310]);
+if(points.length>=3){ctx.beginPath();xy.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='#4ca66b44';ctx.fill();ctx.strokeStyle='#176b3a';ctx.lineWidth=4;ctx.stroke()}
+xy.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],9,0,Math.PI*2);ctx.fillStyle='#d53d2e';ctx.fill();ctx.fillStyle='#17251b';ctx.font='18px sans-serif';ctx.fillText(String(i+1),p[0]+12,p[1]-10)})}
+function savePlot(){if(points.length<3){alert('زمين محفوظ ڪرڻ لاءِ گهٽ ۾ گھٽ 3 پوائنٽس شامل ڪريو.');return}let item={name:'زمين '+(plots.length+1),date:new Date().toLocaleDateString(),points:[...points],acres:areaM2()/4046.8564224};plots.push(item);localStorage.setItem('maf_plots',JSON.stringify(plots));renderPlots();alert('زمين هن موبائل ۾ محفوظ ٿي وئي.')}
+function renderPlots(){$('plots').innerHTML=plots.length?plots.map((p,i)=>`<div style="padding:8px 0;border-bottom:1px solid #ddd"><b>${p.name}</b> — ${p.acres.toFixed(3)} ايڪڙ <button class="danger" onclick="deletePlot(${i})">ختم</button></div>`).join(''):'اڃا ڪا زمين محفوظ ناهي.'}
+function deletePlot(i){plots.splice(i,1);localStorage.setItem('maf_plots',JSON.stringify(plots));renderPlots()}
+function saveRates(){let d=$('ratedate').value;if(!d)return;rates[d]=crops.map((c,i)=>$('r'+i).value);localStorage.setItem('maf_rates',JSON.stringify(rates));renderRates();alert('ريٽ محفوظ ٿي ويا.')}
+function loadRates(){let a=rates[$('ratedate').value]||[];crops.forEach((c,i)=>$('r'+i).value=a[i]||'');renderRates()}
+function renderRates(){let a=rates[$('ratedate').value];$('ratetable').innerHTML=a?`<table><tr><th>قسم</th><th>ريٽ (روپيا)</th></tr>${crops.map((c,i)=>`<tr><td>${c}</td><td class="price">${a[i]||'—'}</td></tr>`).join('')}</table>`:'هن تاريخ جا ريٽ موجود ناهن.'}
+function exportKML(){if(points.length<3){alert('KML لاءِ گهٽ ۾ گھٽ 3 پوائنٽس گهربل آهن.');return}let coords=points.map(p=>`${p.lon},${p.lat},0`).concat([`${points[0].lon},${points[0].lat},0`]).join(' ');let xml=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Madina Agriculture Farm Plot</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${coords}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;download(new Blob([xml],{type:'application/vnd.google-earth.kml+xml'}),'madina-land.kml')}
+function importKML(){let f=$('kmlfile').files[0];if(!f){$('filemsg').textContent='مهرباني ڪري KML فائل چونڊيو.';return}let r=new FileReader();r.onload=()=>{try{let doc=new DOMParser().parseFromString(r.result,'text/xml'),txt=doc.getElementsByTagName('coordinates')[0]?.textContent;if(!txt)throw Error('Coordinates نه مليون');let arr=txt.trim().split(/\s+/).map(s=>{let a=s.split(',');return {lon:+a[0],lat:+a[1],acc:0}});if(arr.length>1&&arr[0].lat===arr[arr.length-1].lat&&arr[0].lon===arr[arr.length-1].lon)arr.pop();points=arr;updateLand();show('land');$('filemsg').textContent='KML نقشو ڪاميابي سان درآمد ٿيو.'}catch(e){$('filemsg').textContent='فائل پڙهڻ ۾ مسئلو: '+e.message}};r.readAsText(f)}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function makePoster(){let c=$('posterCanvas'),ctx=c.getContext('2d');ctx.fillStyle='#f1f8f2';ctx.fillRect(0,0,1080,1350);ctx.fillStyle='#145b32';ctx.fillRect(0,0,1080,230);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 54px sans-serif';ctx.fillText('MADINA AGRICULTURE FARM',540,95);ctx.font='bold 45px sans-serif';ctx.fillText($('ptitle').value,540,175);ctx.fillStyle='#174b2b';ctx.font='bold 38px sans-serif';ctx.fillText($('ratedate').value,540,300);let a=rates[$('ratedate').value]||crops.map((c,i)=>$('r'+i).value);ctx.fillStyle='white';ctx.fillRect(80,350,920,720);crops.forEach((name,i)=>{let y=430+i*90;ctx.fillStyle='#e7f2e9';ctx.fillRect(110,y-48,860,68);ctx.fillStyle='#183d25';ctx.textAlign='right';ctx.font='bold 32px sans-serif';ctx.fillText(name,920,y);ctx.fillStyle='#b3261e';ctx.textAlign='left';ctx.fillText(a[i]||'—',155,y)});ctx.fillStyle='#145b32';ctx.textAlign='center';ctx.font='bold 35px sans-serif';ctx.fillText($('pname').value,540,1170);ctx.font='25px sans-serif';ctx.fillText('روزاني زرعي مارڪيٽ ريٽ',540,1230);posterBlob= new Promise(resolve=>c.toBlob(resolve,'image/png'))}
+async function downloadPoster(){if(!posterBlob)makePoster();let b=await posterBlob;download(b,'madina-rate-poster.png')}
+async function sharePoster(){if(!posterBlob)makePoster();let b=await posterBlob;if(navigator.canShare&&navigator.canShare({files:[new File([b],'madina-poster.png',{type:'image/png'})]})){await navigator.share({files:[new File([b],'madina-poster.png',{type:'image/png'})],title:'Madina Agriculture Farm'})}else{download(b,'madina-poster.png');alert('تصوير محفوظ ٿي وئي؛ هاڻي Facebook ۾ اپلوڊ ڪريو.')}}
+$('pimage').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{let c=$('posterCanvas'),ctx=c.getContext('2d');makePoster();ctx.drawImage(img,300,1080,480,220);c.toBlob(b=>posterBlob=Promise.resolve(b),'image/png');URL.revokeObjectURL(u)};img.src=u});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
