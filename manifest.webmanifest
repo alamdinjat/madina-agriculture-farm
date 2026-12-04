@@ -1,1 +1,14 @@
+
+{
+  "id": "./",
+  "name": "Madina Agriculture Farm",
+  "short_name": "Madina Farm",
+  "description": "Madina Agriculture Farm - Agriculture and Land Measurement",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#228B22"
+}
 manifest.webmanifest
